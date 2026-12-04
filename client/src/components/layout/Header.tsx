@@ -19,6 +19,7 @@ const Header: React.FC<HeaderProps> = ({
   onToggleTheme,
 }) => {
   const isWorldbook = mode === 'worldbook';
+  const isViewer = mode === 'viewer';
 
   return (
     <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors">
@@ -81,13 +82,25 @@ const Header: React.FC<HeaderProps> = ({
             <span>📖</span>
             <span className="hidden xs:inline">世界书模式</span>
           </button>
+          <button
+            onClick={() => onModeChange('viewer')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
+              isViewer
+                ? 'bg-white dark:bg-slate-700 text-sky-700 dark:text-sky-300 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <span>📚</span>
+            <span className="hidden xs:inline">世界书查看</span>
+          </button>
         </div>
 
         {/* Right: Workspace & Theme Controls */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-          {/* Workspace directory pill / button */}
-          <button
-            onClick={onOpenWorkspaceModal}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {/* Workspace directory pill / button (hidden in viewer mode) */}
+          {!isViewer && (
+            <button
+              onClick={onOpenWorkspaceModal}
             title={`当前${isWorldbook ? '世界书' : '角色卡'}扫描路径: ${workspaceRoot}\n点击更换文件夹`}
             className="group flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 transition-all cursor-pointer max-w-[140px] sm:max-w-xs md:max-w-sm"
           >
@@ -105,6 +118,7 @@ const Header: React.FC<HeaderProps> = ({
               更换
             </span>
           </button>
+          )}
 
           {/* Theme Switcher Toggle */}
           <button

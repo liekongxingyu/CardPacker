@@ -6,6 +6,7 @@ import WorldbookMetaBar from './components/WorldbookMetaBar';
 import EntryTable from './components/EntryTable';
 import ActionBar from './components/ActionBar';
 import WorkspaceModal from './components/WorkspaceModal';
+import WorldbookViewerPage from './components/WorldbookViewerPage';
 import { useProject } from './hooks/useProject';
 import { useEntries } from './hooks/useEntries';
 import { api } from './api';
@@ -47,10 +48,11 @@ function ToastContainer({ toasts }: { toasts: Toast[] }) {
 // ─── App ──────────────────────────────────────────────────────────────────────
 
 function App() {
-  // App Mode: character or worldbook
+  // App Mode: character, worldbook, or viewer
   const [mode, setMode] = useState<AppMode>(() => {
     const saved = localStorage.getItem('cardpacker_mode');
-    return saved === 'worldbook' ? 'worldbook' : 'character';
+    if (saved === 'worldbook' || saved === 'viewer') return saved;
+    return 'character';
   });
 
   const handleModeChange = useCallback((newMode: AppMode) => {
@@ -292,8 +294,13 @@ function App() {
         mode={mode}
       />
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 pb-28 space-y-4.5">
-        {/* Project selector */}
+      <main className={`flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 ${mode === 'viewer' ? 'py-4' : 'py-6 pb-28 space-y-4.5'}`}>
+        <div className={mode === 'viewer' ? '' : 'hidden'}>
+          <WorldbookViewerPage />
+        </div>
+        {mode !== 'viewer' && (
+          <>
+            {/* Project selector */}
         <ProjectSelector
           projects={projects}
           selected={selectedProject}
@@ -395,17 +402,21 @@ function App() {
             </p>
           </div>
         )}
+          </>
+        )}
       </main>
 
-      <ActionBar
-        totalEntries={entries.length}
-        enabledEntries={enabledCount}
-        onSave={handleSave}
-        onExport={handleExport}
-        saving={saving}
-        exporting={exporting}
-        mode={mode}
-      />
+      {mode !== 'viewer' && (
+        <ActionBar
+          totalEntries={entries.length}
+          enabledEntries={enabledCount}
+          onSave={handleSave}
+          onExport={handleExport}
+          saving={saving}
+          exporting={exporting}
+          mode={mode}
+        />
+      )}
     </div>
   );
 }

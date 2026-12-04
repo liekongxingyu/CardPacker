@@ -1,6 +1,6 @@
 export type LightType = 'constant' | 'selective';
 export type PositionType = 'before_char' | 'after_char' | 'description';
-export type AppMode = 'character' | 'worldbook';
+export type AppMode = 'character' | 'worldbook' | 'viewer';
 
 export interface ScannedFile {
   filename: string;
